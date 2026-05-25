@@ -4,108 +4,30 @@
     <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.1.5/dist/mindar-image.prod.js"></script>
     <script src="https://aframe.io/releases/1.2.0/aframe.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.1.5/dist/mindar-image-aframe.prod.js"></script>
-    <style>
-      a-video {
-        transition: opacity 1s ease;
-      }
-    </style>
   </head>
+
   <body>
     <a-scene
       mindar-image="imageTargetSrc: ./targets.mind;"
       vr-mode-ui="enabled: false"
       device-orientation-permission-ui="enabled: false"
+      embedded
+      color-space="sRGB"
+      renderer="colorManagement: true, physicallyCorrectLights"
     >
       <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
-      <a-entity 
-        mindar-image-target="targetIndex: 0"
-        id="target"
-      >
-        <a-video
-          id="video"
-          src="./video.mp4"
-          width="2"
-          height="1.125"
-          position="-4 0 -2"
-          scale="0.5 0.5 0.5"
-          autoplay="false"
-          loop="true"
-          muted="false"
-          material="transparent: true; opacity: 0"
-        ></a-video>
+
+      <a-entity mindar-image-target="targetIndex: 0">
+
+        <a-image
+          src="./imagen.png"
+          position="0 0 0"
+          width="1"
+          height="1"
+        >
+        </a-image>
+
       </a-entity>
     </a-scene>
-    
-    <script>
-      const videoEl = document.querySelector('#video');
-      const targetEl = document.querySelector('#target');
-      let currentPosition = new THREE.Vector3();
-      let currentRotation = new THREE.Euler();
-      const smoothingFactor = 0.1;
-
-      targetEl.addEventListener('targetFound', () => {
-        videoEl.components.material.material.map.image.play();
-        fadeTo(1);
-        startBlinking();
-      });
-
-      targetEl.addEventListener('targetLost', () => {
-        videoEl.components.material.material.map.image.pause();
-        fadeTo(0);
-        stopBlinking();
-      });
-
-      AFRAME.registerComponent('smooth-move', {
-        tick: function () {
-          const targetPosition = targetEl.object3D.position;
-          const targetRotation = targetEl.object3D.rotation;
-
-          currentPosition.lerp(targetPosition, smoothingFactor);
-          currentRotation.set(
-            THREE.MathUtils.lerp(currentRotation.x, targetRotation.x, smoothingFactor),
-            THREE.MathUtils.lerp(currentRotation.y, targetRotation.y, smoothingFactor),
-            THREE.MathUtils.lerp(currentRotation.z, targetRotation.z, smoothingFactor)
-          );
-
-          videoEl.object3D.position.copy(currentPosition);
-          videoEl.object3D.rotation.copy(currentRotation);
-        }
-      });
-
-      videoEl.setAttribute('smooth-move', '');
-
-      let opacity = 0;
-      let increment = 0.05;
-      let blinkingInterval;
-
-      function fadeTo(targetOpacity) {
-        if (opacity < targetOpacity) {
-          opacity += increment;
-          if (opacity > targetOpacity) {
-            opacity = targetOpacity;
-          }
-        } else if (opacity > targetOpacity) {
-          opacity -= increment;
-          if (opacity < targetOpacity) {
-            opacity = targetOpacity;
-          }
-        }
-        videoEl.setAttribute('material', `opacity: ${opacity}; transparent: true`);
-        if (opacity !== targetOpacity) {
-          requestAnimationFrame(() => fadeTo(targetOpacity));
-        }
-      }
-
-      function startBlinking() {
-        blinkingInterval = setInterval(() => {
-          fadeTo(opacity === 1 ? 0 : 1);
-        }, 1000);
-      }
-
-      function stopBlinking() {
-        clearInterval(blinkingInterval);
-        fadeTo(0);
-      }
-    </script>
   </body>
 </html>
